@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>АЗС «Аркад»</title>
+<style>
+html,body{margin:0;padding:0;background:#f3f5f7}
+#l{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:16px -apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;color:#667080}
+#f{position:fixed;top:0;left:0;width:100%;height:100%;height:100dvh;border:0;display:block}
+</style>
+</head>
+<body>
+<div id="l">Загрузка…</div>
+<script>
+/*
+  Страницы бота АЗС «Аркад».
+  Разметку страницы скрипт Google отдаёт как данные (JSON), и она показывается прямо здесь, на github.io.
+  Действия страницы (google.script.run) уходят обычным POST-запросом к тому же скрипту.
+  Поэтому Google не показывает свою страницу и плашку «Это приложение создано пользователем Google Apps Script».
+  Если сервер старой версии и не отдаёт данные — открываем страницу по-старому, в рамке.
+*/
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbzBkpbMSbjDAdPXFp6OMwqNZzQ-tBSKkxqOJof_DWGFHPldzZ3uiBuCfTYUPm3VasTS5Q/exec';
+  var PAGES = { shop: 'Каталог — АЗС «Аркад»', admin: 'Товары и наценки — АЗС «Аркад»', bc: 'Рассылки — АЗС «Аркад»', promo: 'Мои промокоды — АЗС «Аркад»', scan: 'Погасить промокод — АЗС «Аркад»' };
+  var p = new URLSearchParams(location.search);
+  var page = p.get('page');
+  if (!PAGES[page]) page = 'shop';
+  var q = new URLSearchParams();
+  q.set('page', page);
+  ['u', 't', 'tab', 'pc'].forEach(function (k) { var v = p.get(k); if (v && /^[\w-]{1,64}$/.test(v)) q.set(k, v); });
+  document.title = PAGES[page];
+
+  /* google.script.run → POST EXEC?api=call {fn, args}. Любое имя функции (какие разрешены — решает сервер). */
+  function shim() {
+    return '<script>(function(){' +
+      'var EXEC=' + JSON.stringify(EXEC) + ';' +
+      'function call(n,a,s,f){' +
+        'fetch(EXEC+"?api=call",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:n,args:a})})' +
+        '.then(function(r){return r.json();})' +
+        '.then(function(j){if(j&&j.ok){if(s)s(j.result);}else if(f){f(new Error(j&&j.error||"Ошибка сервера"));}})' +
+        '.catch(function(e){if(f)f(e);});' +
+      '}' +
+      'function R(s,f){return new Proxy({},{get:function(o,k){' +
+        'if(k==="withSuccessHandler")return function(fn){return R(fn,f);};' +
+        'if(k==="withFailureHandler")return function(fn){return R(s,fn);};' +
+        'if(typeof k!=="string")return undefined;' +
+        'return function(){call(k,Array.prototype.slice.call(arguments),s,f);};' +
+      '}});}' +
+      'window.google={script:{run:R(null,null)}};' +
+    '})();<\/script>';
+  }
+
+  function show(html, title) {
+    var head = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+      '<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow">' +
+      '<title>' + String(title || PAGES[page]).replace(/</g, '&lt;') + '</title>' + shim();
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  function frame() {
+    q.delete('api');
+    q.set('w', '1');
+    document.body.style.overflow = 'hidden';
+    var f = document.createElement('iframe');
+    f.id = 'f';
+    f.title = PAGES[page];
+    f.src = EXEC + '?' + q.toString();
+    f.setAttribute('allow', 'clipboard-write; fullscreen; camera');
+    f.onload = function () { var l = document.getElementById('l'); if (l) l.parentNode.removeChild(l); };
+    document.body.appendChild(f);
+  }
+
+  q.set('api', 'page');
+  fetch(EXEC + '?' + q.toString())
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok && j.html) show(j.html, j.title); else frame(); })
+    .catch(function () { frame(); });
+})();
+</script>
+</body>
+</html>
