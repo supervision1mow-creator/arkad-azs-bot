@@ -24,7 +24,7 @@ html,body{margin:0;padding:0;background:#f3f5f7}
 */
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycbzBkpbMSbjDAdPXFp6OMwqNZzQ-tBSKkxqOJof_DWGFHPldzZ3uiBuCfTYUPm3VasTS5Q/exec';
-  var PAGES = { shop: 'Каталог — АЗС «Аркад»', admin: 'Товары и наценки — АЗС «Аркад»', bc: 'Рассылки — АЗС «Аркад»', promo: 'Мои промокоды — АЗС «Аркад»', scan: 'Погасить промокод — АЗС «Аркад»' };
+  var PAGES = { shop: 'Каталог — АЗС «Аркад»', admin: 'Товары и наценки — АЗС «Аркад»', mail: 'Рассылки — АЗС «Аркад»', promo: 'Мои промокоды — АЗС «Аркад»', scan: 'Сканировать промокод — АЗС «Аркад»' };
   var p = new URLSearchParams(location.search);
   var page = p.get('page');
   if (!PAGES[page]) page = 'shop';
